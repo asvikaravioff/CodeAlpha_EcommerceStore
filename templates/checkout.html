@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout — Aura Store{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <span class="eyebrow">Order Placement</span>
+    <h1 class="page-title">Checkout</h1>
+  </div>
+
+  <div class="checkout-layout">
+    <div class="card-box">
+      <h2 style="font-size: 22px; margin-bottom: 18px;">Delivery Information</h2>
+
+      <form method="post" action="{% url 'orders:checkout' %}" novalidate>
+        {% csrf_token %}
+
+        <div class="form-grid">
+          <div class="form-field full">
+            <label for="{{ form.full_name.id_for_label }}">Full Name</label>
+            {{ form.full_name }}
+            {% for err in form.full_name.errors %}<div class="field-error">{{ err }}</div>{% endfor %}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.email.id_for_label }}">Email Address</label>
+            {{ form.email }}
+            {% for err in form.email.errors %}<div class="field-error">{{ err }}</div>{% endfor %}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.phone.id_for_label }}">Phone Number</label>
+            {{ form.phone }}
+            {% for err in form.phone.errors %}<div class="field-error">{{ err }}</div>{% endfor %}
+          </div>
+
+          <div class="form-field full">
+            <label for="{{ form.address.id_for_label }}">Delivery Address</label>
+            {{ form.address }}
+            {% for err in form.address.errors %}<div class="field-error">{{ err }}</div>{% endfor %}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.city.id_for_label }}">City</label>
+            {{ form.city }}
+            {% for err in form.city.errors %}<div class="field-error">{{ err }}</div>{% endfor %}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.state.id_for_label }}">State</label>
+            {{ form.state }}
+            {% for err in form.state.errors %}<div class="field-error">{{ err }}</div>{% endfor %}
+          </div>
+
+          <div class="form-field full">
+            <label for="{{ form.postal_code.id_for_label }}">Postal Code</label>
+            {{ form.postal_code }}
+            {% for err in form.postal_code.errors %}<div class="field-error">{{ err }}</div>{% endfor %}
+          </div>
+        </div>
+
+        <div style="border: 1px solid var(--text-primary); background: var(--bg-secondary); border-radius: var(--radius-sm); padding: 14px; margin: 10px 0 20px;">
+          <strong>Payment Method: Cash on Delivery (COD)</strong>
+          <p style="margin: 4px 0 0; font-size: 13px; color: var(--text-secondary);">
+            Pay in cash upon delivery. Order totals and product availability are verified on the server.
+          </p>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Place Order (${{ total_price|floatformat:2 }})</button>
+      </form>
+    </div>
+
+    <aside class="card-box">
+      <h2 style="font-size: 22px; margin-bottom: 16px;">Order Summary</h2>
+      <div style="display: grid; gap: 12px; margin-bottom: 16px;">
+        {% for item in cart_items %}
+        <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 14px;">
+          <div>
+            <div style="font-weight: 600;">{{ item.product.name }}</div>
+            <div style="font-size: 12px; color: var(--text-secondary);">Qty: {{ item.quantity }} &times; ${{ item.unit_price|floatformat:2 }}</div>
+          </div>
+          <span style="font-weight: 600;">${{ item.subtotal|floatformat:2 }}</span>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="summary-row">
+        <span>Items ({{ total_quantity }})</span>
+        <span>${{ total_price|floatformat:2 }}</span>
+      </div>
+      <div class="summary-row summary-total">
+        <span>Total Payable</span>
+        <span>${{ total_price|floatformat:2 }}</span>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

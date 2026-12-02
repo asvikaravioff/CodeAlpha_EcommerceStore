@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Shopping Cart — Aura Store{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap;">
+    <div>
+      <span class="eyebrow">Your Bag</span>
+      <h1 class="page-title">Shopping Cart</h1>
+    </div>
+    {% if cart_items %}
+      <form action="{% url 'orders:cart_clear' %}" method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger-outline btn-sm">Clear Cart</button>
+      </form>
+    {% endif %}
+  </div>
+
+  {% if cart_items %}
+  <div class="cart-layout">
+    <div class="card-box">
+      {% for item in cart_items %}
+      <div class="cart-item">
+        <a href="{{ item.product.get_absolute_url }}" class="cart-item-img">
+          {% if item.product.image %}
+            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" />
+          {% else %}
+            <img src="{% static 'images/placeholder-product.png' %}" alt="{{ item.product.name }}" />
+          {% endif %}
+        </a>
+
+        <div>
+          <span class="product-cat">{{ item.product.category.name }}</span>
+          <h3 style="font-size: 17px; margin: 4px 0;">
+            <a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a>
+          </h3>
+          <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 10px;">
+            Unit price: <strong>${{ item.unit_price|floatformat:2 }}</strong>
+            {% if item.product.has_discount %}
+              <span class="price-old" style="margin-left: 4px;">${{ item.product.price|floatformat:2 }}</span>
+            {% endif %}
+            &bull; {{ item.product.stock_quantity }} in stock
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <form action="{% url 'orders:cart_update' item.product.id %}" method="post" style="display: inline-flex; align-items: center; gap: 6px;">
+              {% csrf_token %}
+              <div class="qty-selector">
+                <button type="submit" name="action" value="decrease" class="qty-btn" aria-label="Decrease quantity">&minus;</button>
+                <input
+                  type="number"
+                  name="quantity"
+                  value="{{ item.quantity }}"
+                  min="1"
+                  max="{{ item.product.stock_quantity }}"
+                  class="qty-input"
+                  aria-label="Quantity for {{ item.product.name }}"
+                />
+                <button
+                  type="submit"
+                  name="action"
+                  value="increase"
+                  class="qty-btn"
+                  aria-label="Increase quantity"
+                  {% if item.quantity >= item.product.stock_quantity %}disabled{% endif %}
+                >+</button>
+              </div>
+              <button type="submit" class="btn btn-secondary btn-sm">Update</button>
+            </form>
+
+            <form action="{% url 'orders:cart_remove' item.product.id %}" method="post">
+              {% csrf_token %}
+              <button type="submit" class="btn-link-plain" style="color: var(--error);">Remove</button>
+            </form>
+          </div>
+        </div>
+
+        <div style="text-align: right; font-size: 17px; font-weight: 700;">
+          ${{ item.subtotal|floatformat:2 }}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <aside class="card-box">
+      <h2 style="font-size: 22px; margin-bottom: 14px;">Order Summary</h2>
+      <div class="summary-row">
+        <span>Items ({{ total_quantity }})</span>
+        <span>${{ total_price|floatformat:2 }}</span>
+      </div>
+      <div class="summary-row">
+        <span>Payment</span>
+        <span>Cash on Delivery</span>
+      </div>
+      <div class="summary-row summary-total">
+        <span>Total Amount</span>
+        <span>${{ total_price|floatformat:2 }}</span>
+      </div>
+
+      <div style="display: grid; gap: 10px; margin-top: 20px;">
+        <a href="{% url 'orders:checkout' %}" class="btn btn-primary btn-full">Proceed to Checkout</a>
+        <a href="{% url 'products:product_list' %}" class="btn btn-secondary btn-full">Continue Shopping</a>
+      </div>
+    </aside>
+  </div>
+  {% else %}
+  <div class="empty-state" style="margin-bottom: 64px;">
+    <h2 style="font-size: 26px; margin-bottom: 8px;">Your shopping cart is empty</h2>
+    <p style="color: var(--text-secondary); margin: 0 0 20px;">
+      Explore our catalog and add items to your cart.
+    </p>
+    <a href="{% url 'products:product_list' %}" class="btn btn-primary">Shop Products</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

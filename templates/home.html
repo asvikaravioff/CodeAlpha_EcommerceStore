@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Aura Store — Discover Products That Fit Your Lifestyle{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div class="hero-card">
+      <div>
+        <span class="hero-promo-tag">Seasonal Collection &bull; Curated Essentials</span>
+        <h1 class="hero-title">Discover Products That Fit Your Lifestyle</h1>
+        <p class="hero-desc">
+          Explore thoughtfully selected products designed for everyday comfort, quality, and convenience.
+        </p>
+        <div class="hero-actions">
+          <a href="{% url 'products:product_list' %}" class="btn btn-primary">Shop Now</a>
+          <a href="{% url 'products:product_list' %}?featured=1" class="btn btn-secondary">Explore Products</a>
+        </div>
+      </div>
+      <div class="hero-media">
+        <img src="{% static 'images/hero-editorial.png' %}" alt="Aura Store featured lifestyle collection" />
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if categories %}
+<section class="section-pad">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Collections</span>
+        <h2 class="section-title">Shop by Category</h2>
+      </div>
+      <a href="{% url 'products:product_list' %}" class="section-link">View All Categories</a>
+    </div>
+
+    <div class="categories-grid">
+      {% for category in categories|slice:":4" %}
+      <article class="category-card">
+        <a href="{% url 'products:product_list' %}?category={{ category.slug }}" class="category-thumb">
+          {% if category.image %}
+            <img src="{{ category.image.url }}" alt="{{ category.name }}" loading="lazy" />
+          {% else %}
+            <img src="{% static 'images/placeholder-product.png' %}" alt="{{ category.name }}" loading="lazy" />
+          {% endif %}
+        </a>
+        <div class="category-body">
+          <h3 class="category-title">{{ category.name }}</h3>
+          <p class="category-desc">{{ category.description|truncatewords:12 }}</p>
+          <a href="{% url 'products:product_list' %}?category={{ category.slug }}" class="btn btn-secondary btn-sm" style="margin-top: auto;">
+            Explore
+          </a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section-pad section-muted">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Curated Picks</span>
+        <h2 class="section-title">Featured Products</h2>
+      </div>
+      <a href="{% url 'products:product_list' %}?featured=1" class="section-link">See All Featured</a>
+    </div>
+
+    <div class="products-grid">
+      {% for product in featured_products %}
+        {% include 'partials/_product_card.html' with product=product %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section-pad">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Recently Added</span>
+        <h2 class="section-title">New Arrivals</h2>
+      </div>
+      <a href="{% url 'products:product_list' %}?sort=newest" class="section-link">Browse New Arrivals</a>
+    </div>
+
+    <div class="products-grid">
+      {% for product in new_arrivals %}
+        {% include 'partials/_product_card.html' with product=product %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section-pad" style="padding-top: 8px;">
+  <div class="container">
+    <div class="promo-banner">
+      <div>
+        <span class="eyebrow">Special Selection</span>
+        <h2>Find Your Next Favorite Product</h2>
+        <p>
+          Browse our full catalog with real-time stock visibility, instant search, category filtering, and effortless Cash on Delivery checkout.
+        </p>
+      </div>
+      <a href="{% url 'products:product_list' %}" class="btn btn-accent">Visit the Shop</a>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad section-muted">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Why Shop With Us</span>
+        <h2 class="section-title">Built for Reliable Shopping</h2>
+      </div>
+    </div>
+
+    <div class="benefits-grid">
+      <div class="benefit-card">
+        <h3>Quality Products</h3>
+        <p>Carefully selected catalog items with transparent pricing, descriptions, and stock availability.</p>
+      </div>
+      <div class="benefit-card">
+        <h3>Secure Checkout</h3>
+        <p>CSRF-protected forms, authenticated accounts, and server-side stock &amp; total verification.</p>
+      </div>
+      <div class="benefit-card">
+        <h3>Easy Order Tracking</h3>
+        <p>Track every order status and review your past purchase details directly from your dashboard.</p>
+      </div>
+      <div class="benefit-card">
+        <h3>Customer Support</h3>
+        <p>Dedicated support information and clear store policies available whenever you need help.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

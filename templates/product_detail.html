@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} — Aura Store{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'products:home' %}">Home</a>
+    <span>/</span>
+    <a href="{% url 'products:product_list' %}">Shop</a>
+    <span>/</span>
+    <a href="{% url 'products:product_list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a>
+    <span>/</span>
+    <span>{{ product.name }}</span>
+  </nav>
+
+  <div class="detail-grid">
+    <div>
+      <div class="detail-main-image" id="detail-main-wrap" title="Click to enlarge image">
+        {% if product.image %}
+          <img id="detail-main-img" src="{{ product.image.url }}" alt="{{ product.name }}" />
+        {% else %}
+          <img id="detail-main-img" src="{% static 'images/placeholder-product.png' %}" alt="{{ product.name }}" />
+        {% endif %}
+        <span class="zoom-hint">Click to Zoom</span>
+      </div>
+
+      {% if product.gallery_images.all %}
+      <div class="detail-thumbs">
+        {% if product.image %}
+          <button type="button" class="detail-thumb-btn active" data-image-src="{{ product.image.url }}" aria-label="Primary image">
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" />
+          </button>
+        {% endif %}
+        {% for extra in product.gallery_images.all %}
+          <button type="button" class="detail-thumb-btn" data-image-src="{{ extra.image.url }}" aria-label="Gallery image {{ forloop.counter }}">
+            <img src="{{ extra.image.url }}" alt="{{ extra.alt_text|default:product.name }}" />
+          </button>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="card-box">
+      <a href="{% url 'products:product_list' %}?category={{ product.category.slug }}" class="eyebrow">
+        {{ product.category.name }}
+      </a>
+      <h1 style="font-size: clamp(26px, 3vw, 34px); margin: 8px 0 10px;">{{ product.name }}</h1>
+
+      <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+        <span class="product-rating">&#9733; {{ product.rating }} / 5.0</span>
+        <span>&bull;</span>
+        <span>{{ product.review_count }} review{{ product.review_count|pluralize }}</span>
+      </div>
+
+      <div style="display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;">
+        <span style="font-size: 28px; font-weight: 700;">${{ product.effective_price|floatformat:2 }}</span>
+        {% if product.has_discount %}
+          <span class="price-old" style="font-size: 17px;">${{ product.price|floatformat:2 }}</span>
+          <span style="font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--bg-secondary); color: var(--accent);">
+            Save {{ product.discount_percentage }}%
+          </span>
+        {% endif %}
+      </div>
+
+      {% if product.in_stock %}
+        <div class="stock-pill stock-in">
+          In Stock &mdash; {{ product.stock_quantity }} available
+        </div>
+      {% else %}
+        <div class="stock-pill stock-out">
+          Out of Stock
+        </div>
+      {% endif %}
+
+      <p style="color: var(--text-secondary); margin: 0 0 24px; white-space: pre-line;">{{ product.description }}</p>
+
+      {% if product.in_stock %}
+      <form action="{% url 'orders:cart_add' product.id %}" method="post" data-ajax-cart>
+        {% csrf_token %}
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap;">
+          <div class="qty-selector" data-qty-wrapper>
+            <button type="button" class="qty-btn" data-qty-dec aria-label="Decrease quantity">&minus;</button>
+            <input
+              type="number"
+              name="quantity"
+              value="1"
+              min="1"
+              max="{{ product.stock_quantity }}"
+              class="qty-input"
+              aria-label="Quantity"
+            />
+            <button type="button" class="qty-btn" data-qty-inc aria-label="Increase quantity">+</button>
+          </div>
+          <button type="submit" class="btn btn-primary" style="flex: 1;">Add to Cart</button>
+        </div>
+        <button type="submit" name="buy_now" value="1" class="btn btn-accent btn-full">
+          Buy Now
+        </button>
+      </form>
+      {% else %}
+        <button type="button" class="btn btn-primary btn-full" disabled>Out of Stock</button>
+      {% endif %}
+
+      <div style="border-top: 1px solid var(--border); margin-top: 22px; padding-top: 16px; display: grid; gap: 8px; font-size: 13px; color: var(--text-secondary);">
+        <div>&#10003; Cash on Delivery supported at checkout</div>
+        <div>&#10003; Real-time inventory validation</div>
+        <div>&#10003; Order tracking in your account dashboard</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="image-modal" id="image-zoom-modal" role="dialog" aria-modal="true" aria-label="Enlarged product image">
+  <div class="image-modal-content">
+    <button type="button" class="image-modal-close" id="image-zoom-close" aria-label="Close enlarged view">&times;</button>
+    <img id="image-zoom-target" src="" alt="{{ product.name }}" />
+  </div>
+</div>
+
+{% if related_products %}
+<section class="section-pad section-muted">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Same Collection</span>
+        <h2 class="section-title">Related Products</h2>
+      </div>
+      <a href="{% url 'products:product_list' %}?category={{ product.category.slug }}" class="section-link">
+        View All in {{ product.category.name }}
+      </a>
+    </div>
+
+    <div class="products-grid">
+      {% for item in related_products %}
+        {% include 'partials/_product_card.html' with product=item %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

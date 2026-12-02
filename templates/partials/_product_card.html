@@ -1,0 +1,49 @@
+{% load static %}
+<article class="product-card">
+  <a href="{{ product.get_absolute_url }}" class="product-media">
+    {% if product.image %}
+      <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy" />
+    {% else %}
+      <img src="{% static 'images/placeholder-product.png' %}" alt="{{ product.name }}" loading="lazy" />
+    {% endif %}
+
+    {% if not product.in_stock %}
+      <span class="product-badge badge-out">Out of Stock</span>
+    {% elif product.has_discount %}
+      <span class="product-badge badge-discount">-{{ product.discount_percentage }}%</span>
+    {% endif %}
+  </a>
+
+  <div class="product-body">
+    <div class="product-meta">
+      <a href="{% url 'products:product_list' %}?category={{ product.category.slug }}" class="product-cat">
+        {{ product.category.name }}
+      </a>
+      <span class="product-rating" aria-label="Rating {{ product.rating }} out of 5">
+        &#9733; {{ product.rating }}
+      </span>
+    </div>
+
+    <h3 class="product-name">
+      <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+    </h3>
+
+    <div class="product-price-row">
+      <span class="price-now">${{ product.effective_price|floatformat:2 }}</span>
+      {% if product.has_discount %}
+        <span class="price-old">${{ product.price|floatformat:2 }}</span>
+      {% endif %}
+    </div>
+
+    <div class="product-actions">
+      <form action="{% url 'orders:cart_add' product.id %}" method="post" data-ajax-cart>
+        {% csrf_token %}
+        <input type="hidden" name="quantity" value="1" />
+        <button type="submit" class="btn btn-primary btn-sm btn-full" {% if not product.in_stock %}disabled{% endif %}>
+          {% if product.in_stock %}Add to Cart{% else %}Out of Stock{% endif %}
+        </button>
+      </form>
+      <a href="{{ product.get_absolute_url }}" class="btn btn-secondary btn-sm">View Details</a>
+    </div>
+  </div>
+</article>

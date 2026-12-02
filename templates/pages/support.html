@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Customer Support &amp; Contact — Aura Store{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 40px 24px 64px;">
+  <div class="card-box" style="max-width: 780px; margin: 0 auto;">
+    <span class="eyebrow">Customer Care</span>
+    <h1 style="font-size: 32px; margin: 8px 0 16px;">Support &amp; Contact Information</h1>
+    <p style="color: var(--text-secondary);">
+      Need assistance with an order, delivery address update, or product question? Reach our support desk directly using the details below.
+    </p>
+    <div style="display: grid; gap: 14px; margin-top: 24px; background: var(--bg-secondary); padding: 20px; border-radius: var(--radius-sm);">
+      <div><strong>Email:</strong> support@aurastore.local</div>
+      <div><strong>Hours:</strong> Monday &ndash; Friday, 9:00 AM &ndash; 6:00 PM</div>
+      <div><strong>Order Tracking:</strong> Sign in to your <a href="{% url 'accounts:dashboard' %}" style="text-decoration: underline;">Account Dashboard</a> to view live order statuses.</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

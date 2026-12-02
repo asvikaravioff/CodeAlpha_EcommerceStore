@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Login — Aura Store{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+  <div class="container">
+    <div class="auth-card">
+      <span class="eyebrow">Account</span>
+      <h1 style="font-size: 28px; margin: 6px 0 6px;">Sign In</h1>
+      <p style="color: var(--text-secondary); font-size: 14px; margin: 0 0 22px;">
+        Log in with your username or email to access your orders and checkout.
+      </p>
+
+      <form method="post" action="{% url 'accounts:login' %}" novalidate>
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}" />{% endif %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="form-field">
+          <label for="{{ form.identifier.id_for_label }}">Username or Email</label>
+          {{ form.identifier }}
+          {% for err in form.identifier.errors %}<div class="field-error">{{ err }}</div>{% endfor %}
+        </div>
+
+        <div class="form-field">
+          <label for="{{ form.password.id_for_label }}">Password</label>
+          {{ form.password }}
+          {% for err in form.password.errors %}<div class="field-error">{{ err }}</div>{% endfor %}
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Login</button>
+      </form>
+
+      <p style="text-align: center; margin: 20px 0 0; font-size: 14px; color: var(--text-secondary);">
+        Don't have an account?
+        <a href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}" style="color: var(--text-primary); font-weight: 600; text-decoration: underline;">Register here</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

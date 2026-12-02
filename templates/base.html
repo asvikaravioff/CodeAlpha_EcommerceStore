@@ -1,0 +1,178 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Aura Store — Modern E-Commerce{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+</head>
+<body>
+  <div class="top-strip">
+    New Collection Now Available &nbsp;&bull;&nbsp; Cash on Delivery &amp; Easy Order Tracking
+  </div>
+
+  <header class="site-header">
+    <div class="container">
+      <nav class="navbar" aria-label="Primary navigation">
+        <a href="{% url 'products:home' %}" class="brand-logo">
+          <span class="brand-mark">A</span>
+          <span class="brand-name">Aura Store</span>
+        </a>
+
+        <ul class="nav-links">
+          <li><a href="{% url 'products:home' %}">Home</a></li>
+          <li><a href="{% url 'products:product_list' %}">Shop</a></li>
+          <li class="nav-dropdown">
+            <a href="{% url 'products:product_list' %}">Categories</a>
+            <div class="nav-dropdown-menu">
+              <a href="{% url 'products:product_list' %}">All Categories</a>
+              {% for cat in nav_categories %}
+                <a href="{% url 'products:product_list' %}?category={{ cat.slug }}">{{ cat.name }}</a>
+              {% endfor %}
+            </div>
+          </li>
+        </ul>
+
+        <form action="{% url 'products:product_list' %}" method="get" class="nav-search" role="search">
+          <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Search products, categories..." aria-label="Search products" />
+          <button type="submit" aria-label="Submit search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+          </button>
+        </form>
+
+        <div class="nav-actions">
+          {% if user.is_authenticated %}
+            <a href="{% url 'accounts:dashboard' %}" class="nav-action-link">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              <span>Account</span>
+            </a>
+            <form action="{% url 'accounts:logout' %}" method="post" style="margin: 0;">
+              {% csrf_token %}
+              <button type="submit" class="btn-link-plain">Logout</button>
+            </form>
+          {% else %}
+            <a href="{% url 'accounts:login' %}" class="nav-action-link">Login</a>
+          {% endif %}
+
+          <a href="{% url 'orders:cart_detail' %}" class="nav-action-link" aria-label="Shopping cart">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+              <path d="M3 6h18"></path>
+              <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+            <span class="cart-badge" data-cart-count>{{ cart_item_count }}</span>
+          </a>
+
+          <button type="button" class="mobile-menu-toggle" id="mobile-menu-toggle" aria-expanded="false" aria-label="Toggle navigation menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <div class="mobile-drawer" id="mobile-drawer">
+      <form action="{% url 'products:product_list' %}" method="get">
+        <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Search products..." aria-label="Mobile search" />
+      </form>
+      <div class="mobile-drawer-links">
+        <a href="{% url 'products:home' %}">Home</a>
+        <a href="{% url 'products:product_list' %}">Shop</a>
+        {% for cat in nav_categories %}
+          <a href="{% url 'products:product_list' %}?category={{ cat.slug }}">{{ cat.name }}</a>
+        {% endfor %}
+        {% if user.is_authenticated %}
+          <a href="{% url 'accounts:dashboard' %}">Account Dashboard</a>
+        {% else %}
+          <a href="{% url 'accounts:login' %}">Login</a>
+          <a href="{% url 'accounts:register' %}">Register</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  {% if messages %}
+  <div class="container messages-wrap">
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }}" role="status">
+        <span>{{ message }}</span>
+        <button type="button" class="alert-close" aria-label="Dismiss">&times;</button>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+            <span class="brand-mark">A</span>
+            <span class="brand-name">Aura Store</span>
+          </div>
+          <p style="color: var(--text-secondary); margin: 0; max-width: 300px; font-size: 14px;">
+            A modern curated store built for the CodeAlpha Full-Stack Web Development Internship. Quality everyday essentials with simple ordering and tracking.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul class="footer-links">
+            <li><a href="{% url 'products:home' %}">Home</a></li>
+            <li><a href="{% url 'products:product_list' %}">Shop All</a></li>
+            <li><a href="{% url 'orders:cart_detail' %}">Shopping Cart</a></li>
+            {% if user.is_authenticated %}
+              <li><a href="{% url 'accounts:dashboard' %}">My Account</a></li>
+            {% else %}
+              <li><a href="{% url 'accounts:login' %}">Login / Register</a></li>
+            {% endif %}
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Categories</h4>
+          <ul class="footer-links">
+            {% for cat in nav_categories|slice:":4" %}
+              <li><a href="{% url 'products:product_list' %}?category={{ cat.slug }}">{{ cat.name }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Support &amp; Legal</h4>
+          <ul class="footer-links">
+            <li><a href="{% url 'products:support' %}">Customer Support &amp; Contact</a></li>
+            <li><a href="{% url 'products:privacy_policy' %}">Privacy Policy</a></li>
+            <li><a href="{% url 'products:terms' %}">Terms &amp; Conditions</a></li>
+            <li><span>support@aurastore.local</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Aura Store &mdash; CodeAlpha E-Commerce Project</span>
+        <span>Built with Python, Django &amp; SQLite</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>

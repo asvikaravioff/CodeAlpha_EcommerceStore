@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}Privacy Policy — Aura Store{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 40px 24px 64px;">
+  <div class="card-box" style="max-width: 780px; margin: 0 auto;">
+    <span class="eyebrow">Legal</span>
+    <h1 style="font-size: 32px; margin: 8px 0 16px;">Privacy Policy</h1>
+    <p style="color: var(--text-secondary);">
+      Aura Store collects only the information necessary to manage your account, preserve your shopping cart, and fulfill your orders—specifically your name, email address, phone number, and delivery address.
+    </p>
+    <p style="color: var(--text-secondary);">
+      Passwords are securely hashed using Django's authentication framework and are never stored in plain text. Order history is strictly restricted to the authenticated owner of the account.
+    </p>
+  </div>
+</div>
+{% endblock %}

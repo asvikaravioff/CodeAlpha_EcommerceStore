@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Account Dashboard — Aura Store{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <span class="eyebrow">Account Dashboard</span>
+    <h1 class="page-title">Welcome, {{ user.get_full_name|default:user.username }}</h1>
+  </div>
+
+  <div class="dashboard-grid">
+    <aside class="card-box">
+      <h2 style="font-size: 20px; margin-bottom: 14px;">Profile &amp; Delivery Address</h2>
+      <div style="display: grid; gap: 12px; font-size: 14px; margin-bottom: 20px;">
+        <div>
+          <span class="eyebrow" style="color: var(--text-secondary);">Full Name</span>
+          <div>{{ user.get_full_name|default:user.username }}</div>
+        </div>
+        <div>
+          <span class="eyebrow" style="color: var(--text-secondary);">Username</span>
+          <div>@{{ user.username }}</div>
+        </div>
+        <div>
+          <span class="eyebrow" style="color: var(--text-secondary);">Email</span>
+          <div>{{ user.email|default:"Not set" }}</div>
+        </div>
+        <div>
+          <span class="eyebrow" style="color: var(--text-secondary);">Phone</span>
+          <div>{{ profile.phone|default:"Not set" }}</div>
+        </div>
+        <div>
+          <span class="eyebrow" style="color: var(--text-secondary);">Default Address</span>
+          <div>
+            {% if profile.address %}
+              {{ profile.address }}<br />
+              {{ profile.city }}{% if profile.state %}, {{ profile.state }}{% endif %} {{ profile.postal_code }}
+            {% else %}
+              <span style="color: var(--text-secondary);">No saved address yet.</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <a href="{% url 'accounts:edit_profile' %}" class="btn btn-secondary btn-sm btn-full">Edit Profile</a>
+    </aside>
+
+    <section class="card-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+        <h2 style="font-size: 20px;">Order History</h2>
+        <a href="{% url 'products:product_list' %}" class="btn btn-primary btn-sm">Browse Shop</a>
+      </div>
+
+      {% if orders %}
+      <div class="orders-table-wrap">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>Order #</th>
+              <th>Date</th>
+              <th>Items</th>
+              <th>Status</th>
+              <th>Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+            <tr>
+              <td style="font-weight: 600;">{{ order.order_number }}</td>
+              <td>{{ order.created_at|date:"M d, Y" }}</td>
+              <td>{{ order.items.count }} item{{ order.items.count|pluralize }}</td>
+              <td><span class="status-badge status-{{ order.status|lower }}">{{ order.status }}</span></td>
+              <td style="font-weight: 600;">${{ order.total_amount|floatformat:2 }}</td>
+              <td style="text-align: right;">
+                <a href="{% url 'accounts:order_detail' order.order_number %}" class="btn btn-secondary btn-sm">Details</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div style="padding: 32px 0; text-align: center; color: var(--text-secondary);">
+        <p style="margin: 0 0 16px;">You have not placed any orders yet.</p>
+        <a href="{% url 'products:product_list' %}" class="btn btn-primary btn-sm">Start Shopping</a>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}
